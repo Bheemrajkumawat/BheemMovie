@@ -1,6 +1,7 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import { colors } from "../../theme/colors";
+import { gradientButtonSx } from "../../theme/Styles";
 
 const Ticket = () => (
   <Box
@@ -12,7 +13,8 @@ const Ticket = () => (
       borderRadius: 3,
       bgcolor: colors.surface,
       border: `1px solid ${colors.border}`,
-      transform: "rotate(-3deg)",
+      animation: "float 6s ease-in-out infinite",
+      boxShadow: `0 24px 60px ${colors.glow}`,
       "&::before, &::after": {
         content: '""',
         position: "absolute",
@@ -28,8 +30,12 @@ const Ticket = () => (
   >
     <Box sx={{ flex: 1, p: 3 }}>
       <Typography
-        variant="caption"
-        sx={{ color: colors.accent, fontWeight: 700 }}
+        sx={{
+          color: colors.accent,
+          fontFamily: "var(--font-script)",
+          fontSize: "1.5rem",
+          lineHeight: 1,
+        }}
       >
         Tonight, 9:30 PM
       </Typography>
@@ -68,9 +74,24 @@ const Hero = () => (
       bgcolor: colors.bg,
       backgroundImage: `radial-gradient(circle at 10% 0%, ${colors.glow}, transparent 45%)`,
       py: { xs: 6, md: 10 },
+      position: "relative",
+      overflow: "hidden",
     }}
   >
-    <Container maxWidth="lg">
+    <Box
+      sx={{
+        position: "absolute",
+        top: -120,
+        left: -120,
+        width: 420,
+        height: 420,
+        borderRadius: "50%",
+        background: colors.glow,
+        filter: "blur(90px)",
+        animation: "pulse 7s ease-in-out infinite",
+      }}
+    />
+    <Container maxWidth="lg" sx={{ position: "relative" }}>
       <Stack
         direction={{ xs: "column", md: "row" }}
         spacing={{ xs: 6, md: 8 }}
@@ -80,7 +101,15 @@ const Hero = () => (
           <Typography
             variant="h2"
             component="h1"
-            sx={{ fontSize: { xs: "2.5rem", md: "3.75rem" }, lineHeight: 1.1 }}
+            sx={{
+              fontSize: { xs: "2.5rem", md: "3.75rem" },
+              lineHeight: 1.1,
+              background: colors.gradientText,
+              backgroundSize: "200% auto",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              animation: "gradientShift 8s linear infinite",
+            }}
           >
             Your seat is waiting.
           </Typography>
@@ -102,7 +131,7 @@ const Hero = () => (
               to="/movies"
               variant="contained"
               size="large"
-              color="primary"
+              sx={gradientButtonSx}
             >
               Browse movies
             </Button>

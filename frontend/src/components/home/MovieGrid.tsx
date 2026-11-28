@@ -3,6 +3,7 @@ import type { SyntheticEvent } from "react";
 import { Box, Container, Tab, Tabs, Typography } from "@mui/material";
 import MovieCard from "../movie/MovieCard";
 import { colors } from "../../theme/colors";
+import { movieGridSx } from "../../theme/Styles";
 import type { HomeMovie } from "../../data/homeMovies";
 
 type Status = HomeMovie["status"];
@@ -42,18 +43,7 @@ const MovieGrid = ({ movies }: MovieGridProps) => {
           No movies here yet. Check back soon.
         </Typography>
       ) : (
-        <Box
-          sx={{
-            display: "grid",
-            gap: 3,
-            gridTemplateColumns: {
-              xs: "repeat(2, 1fr)",
-              sm: "repeat(3, 1fr)",
-              md: "repeat(4, 1fr)",
-              lg: "repeat(5, 1fr)",
-            },
-          }}
-        >
+        <Box key={status} sx={movieGridSx}>
           {visible.map((movie, i) => (
             <MovieCard key={movie.id} movie={movie} index={i} />
           ))}

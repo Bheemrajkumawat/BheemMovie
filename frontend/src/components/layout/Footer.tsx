@@ -39,6 +39,16 @@ const Footer = () => (
           >
             Pick a movie, choose your seats, and book in under a minute.
           </Typography>
+          <Typography
+            sx={{
+              fontFamily: "var(--font-script)",
+              color: colors.accent,
+              fontSize: "1.4rem",
+              mt: 1,
+            }}
+          >
+            फ़िल्म चुनो, सीट चुनो, बुक करो!
+          </Typography>
         </Box>
 
         <Stack direction="row" spacing={3}>

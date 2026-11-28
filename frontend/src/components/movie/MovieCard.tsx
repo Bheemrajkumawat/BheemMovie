@@ -19,6 +19,14 @@ const MovieCard = ({ movie, index }: MovieCardProps) => {
         bgcolor: colors.surface,
         border: `1px solid ${colors.border}`,
         backgroundImage: "none",
+        animation: "fadeUp 0.6s ease both",
+        animationDelay: `${index * 80}ms`,
+        transition: "transform 0.3s, box-shadow 0.3s, border-color 0.3s",
+        "&:hover": {
+          transform: "translateY(-8px)",
+          boxShadow: `0 18px 40px ${colors.glow}`,
+          borderColor: colors.primary,
+        },
       }}
     >
       <CardActionArea component={RouterLink} to={`/movies/${movie.id}`}>

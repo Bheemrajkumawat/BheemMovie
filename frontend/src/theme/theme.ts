@@ -1,9 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { colors } from "./colors";
 
-const headingFont = "'DM Serif Display', Georgia, serif";
-const bodyFont = "'Manrope', 'Segoe UI', sans-serif";
-
+// Font families index.css ke CSS variables se aate hain
 export const theme = createTheme({
   palette: {
     mode: "dark",
@@ -15,41 +13,39 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 12 },
   typography: {
-    fontFamily: bodyFont,
-    h1: { fontFamily: headingFont },
-    h2: { fontFamily: headingFont },
-    h3: { fontFamily: headingFont },
-    h4: { fontFamily: headingFont },
-    h5: { fontFamily: headingFont },
-    h6: { fontFamily: headingFont },
+    fontFamily: "var(--font-body)",
+    h1: { fontFamily: "var(--font-display)" },
+    h2: { fontFamily: "var(--font-display)" },
+    h3: { fontFamily: "var(--font-display)" },
+    h4: { fontFamily: "var(--font-display)" },
+    h5: { fontFamily: "var(--font-display)" },
+    h6: { fontFamily: "var(--font-display)" },
     button: { textTransform: "none", fontWeight: 700 },
   },
   components: {
-  MuiCssBaseline: {
-    styleOverrides: {
-      // Firefox
-      html: {
-        scrollbarWidth: 'thin',
-        scrollbarColor: `${colors.surfaceHigh} ${colors.bg}`,
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          transition: "transform 0.2s",
+          "&:hover": { transform: "translateY(-2px)" },
+        },
       },
-      // Chrome, Edge, Safari
-      '*::-webkit-scrollbar': {
-        width: 10,
-        height: 10,
-      },
-      '*::-webkit-scrollbar-track': {
-        background: colors.bg,
-      },
-      '*::-webkit-scrollbar-thumb': {
-        background: colors.surfaceHigh,
-        borderRadius: 8,
-        border: `2px solid ${colors.bg}`,
-      },
-      '*::-webkit-scrollbar-thumb:hover': {
-        background: colors.primary,
+    },
+    MuiCssBaseline: {
+      styleOverrides: {
+        html: {
+          scrollbarWidth: "thin",
+          scrollbarColor: `${colors.surfaceHigh} ${colors.bg}`,
+        },
+        "*::-webkit-scrollbar": { width: 10, height: 10 },
+        "*::-webkit-scrollbar-track": { background: colors.bg },
+        "*::-webkit-scrollbar-thumb": {
+          background: colors.surfaceHigh,
+          borderRadius: 8,
+          border: `2px solid ${colors.bg}`,
+        },
+        "*::-webkit-scrollbar-thumb:hover": { background: colors.primary },
       },
     },
   },
-},
 });
-
