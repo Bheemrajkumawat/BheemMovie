@@ -5,6 +5,7 @@ import MovieCard from "../movie/MovieCard";
 import { colors } from "../../theme/colors";
 import { movieGridSx } from "../../theme/Styles";
 import type { HomeMovie } from "../../data/homeMovies";
+import { isLoggedIn } from "../../api/auth.api";
 
 type Status = HomeMovie["status"];
 
@@ -14,6 +15,7 @@ interface MovieGridProps {
 
 const MovieGrid = ({ movies }: MovieGridProps) => {
   const [status, setStatus] = useState<Status>("now-showing");
+  const loggedIn = isLoggedIn();
 
   const handleChange = (_: SyntheticEvent, value: Status) => setStatus(value);
   const visible = movies.filter((m) => m.status === status);
@@ -45,7 +47,15 @@ const MovieGrid = ({ movies }: MovieGridProps) => {
       ) : (
         <Box key={status} sx={movieGridSx}>
           {visible.map((movie, i) => (
-            <MovieCard key={movie.id} movie={movie} index={i} />
+            <Box
+              key={movie.id}
+              sx={{
+                pointerEvents: loggedIn ? "auto" : "none",
+                opacity: loggedIn ? 1 : 0.65,
+              }}
+            >
+              <MovieCard movie={movie} index={i} />
+            </Box>
           ))}
         </Box>
       )}

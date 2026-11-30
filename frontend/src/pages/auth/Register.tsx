@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import { Button, Link, Stack, TextField } from "@mui/material";
+import { Alert, Button, Link, Stack, TextField } from "@mui/material";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { gradientButtonSx } from "../../theme/Styles";
+import { registerApi } from "../../api/auth.api";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -13,17 +14,36 @@ const Register = () => {
     password: "",
     confirm: "",
   });
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
   const mismatch = form.confirm.length > 0 && form.password !== form.confirm;
 
   const handleChange =
-    (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setError(null);
       setForm((prev) => ({ ...prev, [key]: e.target.value }));
+    };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (mismatch) return;
-    // TODO: yahan register API call aayegi
-    navigate("/login");
+    if (mismatch || loading) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      await registerApi({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        confirmPassword: form.confirm,
+      });
+      navigate("/login");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -41,6 +61,7 @@ const Register = () => {
     >
       <form onSubmit={handleSubmit}>
         <Stack spacing={2.5}>
+          {error && <Alert severity="error">{error}</Alert>}
           <TextField
             label="Full name"
             required
@@ -74,9 +95,10 @@ const Register = () => {
             type="submit"
             size="large"
             variant="contained"
+            disabled={loading || mismatch}
             sx={gradientButtonSx}
           >
-            Sign up
+            {loading ? "Signing up..." : "Sign up"}
           </Button>
         </Stack>
       </form>

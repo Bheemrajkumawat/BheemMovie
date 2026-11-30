@@ -2,6 +2,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import { colors } from "../../theme/colors";
 import { gradientButtonSx } from "../../theme/Styles";
+import { isLoggedIn } from "../../api/auth.api";
 
 const Ticket = () => (
   <Box
@@ -68,89 +69,95 @@ const Ticket = () => (
   </Box>
 );
 
-const Hero = () => (
-  <Box
-    sx={{
-      bgcolor: colors.bg,
-      backgroundImage: `radial-gradient(circle at 10% 0%, ${colors.glow}, transparent 45%)`,
-      py: { xs: 6, md: 10 },
-      position: "relative",
-      overflow: "hidden",
-    }}
-  >
+const Hero = () => {
+  const loggedIn = isLoggedIn();
+
+  return (
     <Box
       sx={{
-        position: "absolute",
-        top: -120,
-        left: -120,
-        width: 420,
-        height: 420,
-        borderRadius: "50%",
-        background: colors.glow,
-        filter: "blur(90px)",
-        animation: "pulse 7s ease-in-out infinite",
+        bgcolor: colors.bg,
+        backgroundImage: `radial-gradient(circle at 10% 0%, ${colors.glow}, transparent 45%)`,
+        py: { xs: 6, md: 10 },
+        position: "relative",
+        overflow: "hidden",
       }}
-    />
-    <Container maxWidth="lg" sx={{ position: "relative" }}>
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        spacing={{ xs: 6, md: 8 }}
-        sx={{ alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Box sx={{ maxWidth: 560 }}>
-          <Typography
-            variant="h2"
-            component="h1"
-            sx={{
-              fontSize: { xs: "2.5rem", md: "3.75rem" },
-              lineHeight: 1.1,
-              background: colors.gradientText,
-              backgroundSize: "200% auto",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              animation: "gradientShift 8s linear infinite",
-            }}
-          >
-            Your seat is waiting.
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: colors.textSecondary,
-              mt: 2.5,
-              mb: 4,
-              fontSize: "1.1rem",
-            }}
-          >
-            Browse what is playing near you, pick the exact seat, and get your
-            ticket in a few taps.
-          </Typography>
-          <Stack direction="row" spacing={2}>
-            <Button
-              component={RouterLink}
-              to="/movies"
-              variant="contained"
-              size="large"
-              sx={gradientButtonSx}
+    >
+      <Box
+        sx={{
+          position: "absolute",
+          top: -120,
+          left: -120,
+          width: 420,
+          height: 420,
+          borderRadius: "50%",
+          background: colors.glow,
+          filter: "blur(90px)",
+          animation: "pulse 7s ease-in-out infinite",
+        }}
+      />
+      <Container maxWidth="lg" sx={{ position: "relative" }}>
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          spacing={{ xs: 6, md: 8 }}
+          sx={{ alignItems: "center", justifyContent: "space-between" }}
+        >
+          <Box sx={{ maxWidth: 560 }}>
+            <Typography
+              variant="h2"
+              component="h1"
+              sx={{
+                fontSize: { xs: "2.5rem", md: "3.75rem" },
+                lineHeight: 1.1,
+                background: colors.gradientText,
+                backgroundSize: "200% auto",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                animation: "gradientShift 8s linear infinite",
+              }}
             >
-              Browse movies
-            </Button>
-            <Button
-              component={RouterLink}
-              to="/my-bookings"
-              variant="outlined"
-              size="large"
-              sx={{ color: colors.textPrimary, borderColor: colors.border }}
+              Your seat is waiting.
+            </Typography>
+            <Typography
+              variant="body1"
+              sx={{
+                color: colors.textSecondary,
+                mt: 2.5,
+                mb: 4,
+                fontSize: "1.1rem",
+              }}
             >
-              My bookings
-            </Button>
-          </Stack>
-        </Box>
+              Browse what is playing near you, pick the exact seat, and get your
+              ticket in a few taps.
+            </Typography>
+            <Stack direction="row" spacing={2}>
+              <Button
+                component={RouterLink}
+                to="/movies"
+                variant="contained"
+                size="large"
+                sx={gradientButtonSx}
+              >
+                Browse movies
+              </Button>
+              {loggedIn && (
+                <Button
+                  component={RouterLink}
+                  to="/my-bookings"
+                  variant="outlined"
+                  size="large"
+                  sx={{ color: colors.textPrimary, borderColor: colors.border }}
+                >
+                  My bookings
+                </Button>
+              )}
+            </Stack>
+          </Box>
 
-        <Ticket />
-      </Stack>
-    </Container>
-  </Box>
-);
+          <Ticket />
+        </Stack>
+      </Container>
+    </Box>
+  );
+};
 
 export default Hero;

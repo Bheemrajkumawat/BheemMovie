@@ -1,6 +1,11 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
-import { Link as RouterLink, NavLink } from "react-router-dom";
+import {
+  Link as RouterLink,
+  NavLink,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import {
   AppBar,
   Box,
@@ -15,18 +20,31 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import LocalMoviesIcon from "@mui/icons-material/LocalMovies";
 import { colors } from "../../theme/colors";
+import { isLoggedIn, logoutLocal } from "../../api/auth.api";
 
-const links = [
-  { label: "Home", to: "/" },
-  { label: "Movies", to: "/movies" },
-  { label: "My bookings", to: "/my-bookings" },
+const baseLinks = [
+  { label: "Home", to: "/", authOnly: false },
+  { label: "Movies", to: "/movies", authOnly: false },
+  { label: "My bookings", to: "/my-bookings", authOnly: true },
 ];
 
 const Navbar = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const loggedIn = isLoggedIn();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const visibleLinks = baseLinks.filter((link) => !link.authOnly || loggedIn);
 
   const openMenu = (e: MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
   const closeMenu = () => setAnchorEl(null);
+
+  const handleLogout = () => {
+    closeMenu();
+    logoutLocal();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <AppBar
@@ -63,7 +81,7 @@ const Navbar = () => {
           <Box
             sx={{ display: { xs: "none", md: "flex" }, gap: 0.5, flexGrow: 1 }}
           >
-            {links.map((link) => (
+            {visibleLinks.map((link) => (
               <Button
                 key={link.to}
                 component={NavLink}
@@ -83,23 +101,39 @@ const Navbar = () => {
             ))}
           </Box>
 
-          <Box sx={{ display: { xs: "none", md: "flex" }, gap: 1 }}>
-            <Button
-              component={RouterLink}
-              to="/login"
-              sx={{ color: colors.textPrimary }}
-            >
-              Log in
-            </Button>
-            <Button
-              component={RouterLink}
-              to="/register"
-              variant="contained"
-              color="primary"
-            >
-              Sign up
-            </Button>
-          </Box>
+          {/* Desktop auth actions */}
+          {!isAuthPage && (
+            <Box sx={{ display: { xs: "none", md: "flex" }, gap: 1 }}>
+              {loggedIn ? (
+                <Button
+                  onClick={handleLogout}
+                  variant="outlined"
+                  color="inherit"
+                  sx={{ borderColor: colors.border, color: colors.textPrimary }}
+                >
+                  Logout
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    component={RouterLink}
+                    to="/login"
+                    sx={{ color: colors.textPrimary }}
+                  >
+                    Log in
+                  </Button>
+                  <Button
+                    component={RouterLink}
+                    to="/register"
+                    variant="contained"
+                    color="primary"
+                  >
+                    Sign up
+                  </Button>
+                </>
+              )}
+            </Box>
+          )}
 
           {/* Mobile menu */}
           <Box sx={{ display: { xs: "flex", md: "none" }, ml: "auto" }}>
@@ -115,11 +149,7 @@ const Navbar = () => {
               open={Boolean(anchorEl)}
               onClose={closeMenu}
             >
-              {[
-                ...links,
-                { label: "Log in", to: "/login" },
-                { label: "Sign up", to: "/register" },
-              ].map((link) => (
+              {visibleLinks.map((link) => (
                 <MenuItem
                   key={link.to}
                   component={RouterLink}
@@ -129,6 +159,29 @@ const Navbar = () => {
                   {link.label}
                 </MenuItem>
               ))}
+              {!isAuthPage &&
+                (loggedIn ? (
+                  <MenuItem onClick={handleLogout}>Logout</MenuItem>
+                ) : (
+                  [
+                    <MenuItem
+                      key="/login"
+                      component={RouterLink}
+                      to="/login"
+                      onClick={closeMenu}
+                    >
+                      Log in
+                    </MenuItem>,
+                    <MenuItem
+                      key="/register"
+                      component={RouterLink}
+                      to="/register"
+                      onClick={closeMenu}
+                    >
+                      Sign up
+                    </MenuItem>,
+                  ]
+                ))}
             </Menu>
           </Box>
         </Toolbar>

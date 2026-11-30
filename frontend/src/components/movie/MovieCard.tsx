@@ -3,6 +3,7 @@ import { Box, Card, CardActionArea, Typography } from "@mui/material";
 import StarIcon from "@mui/icons-material/Star";
 import { colors } from "../../theme/colors";
 import type { HomeMovie } from "../../data/homeMovies";
+import { isLoggedIn } from "../../api/auth.api";
 
 interface MovieCardProps {
   movie: HomeMovie;
@@ -10,6 +11,7 @@ interface MovieCardProps {
 }
 
 const MovieCard = ({ movie, index }: MovieCardProps) => {
+  const loggedIn = isLoggedIn();
   const fallback =
     colors.posterGradients[index % colors.posterGradients.length];
 
@@ -21,15 +23,23 @@ const MovieCard = ({ movie, index }: MovieCardProps) => {
         backgroundImage: "none",
         animation: "fadeUp 0.6s ease both",
         animationDelay: `${index * 80}ms`,
+        opacity: loggedIn ? 1 : 0.65,
         transition: "transform 0.3s, box-shadow 0.3s, border-color 0.3s",
-        "&:hover": {
-          transform: "translateY(-8px)",
-          boxShadow: `0 18px 40px ${colors.glow}`,
-          borderColor: colors.primary,
-        },
+        "&:hover": loggedIn
+          ? {
+              transform: "translateY(-8px)",
+              boxShadow: `0 18px 40px ${colors.glow}`,
+              borderColor: colors.primary,
+            }
+          : {},
       }}
     >
-      <CardActionArea component={RouterLink} to={`/movies/${movie.id}`}>
+      <CardActionArea
+        disabled={!loggedIn}
+        component={loggedIn ? RouterLink : "div"}
+        to={loggedIn ? `/movies/${movie.id}` : undefined}
+        sx={{ cursor: loggedIn ? "pointer" : "not-allowed" }}
+      >
         <Box
           sx={{
             position: "relative",

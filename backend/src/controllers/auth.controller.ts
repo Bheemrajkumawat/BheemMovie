@@ -1,0 +1,138 @@
+import { Request, Response } from "express";
+import { validationResult } from "express-validator";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { User, UserRole, IUser } from "../models/user.model";
+
+function signToken(userId: string, role: UserRole): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET is missing");
+  }
+  return jwt.sign({ userId, role }, secret, { expiresIn: "7d" });
+}
+
+function formatUser(user: IUser) {
+  return {
+    _id: String(user._id),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    avatar: user.avatar,
+    phone: user.phone,
+    status: user.status,
+    createdAt: user.createdAt.toISOString(),
+    updatedAt: user.updatedAt.toISOString(),
+  };
+}
+
+export async function register(req: Request, res: Response): Promise<void> {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    res.status(400).json({ success: false, message: errors.array()[0].msg });
+    return;
+  }
+
+  const { name, email, password } = req.body as {
+    name: string;
+    email: string;
+    password: string;
+  };
+
+  const normalizedEmail = email.toLowerCase().trim();
+
+  const existingUser = await User.findOne({ email: normalizedEmail });
+  if (existingUser) {
+    res
+      .status(409)
+      .json({ success: false, message: "Email already registered" });
+    return;
+  }
+
+  const existingAdmin = await User.findOne({ role: "admin" });
+  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+  const assignedRole: UserRole =
+    !existingAdmin && adminEmail && normalizedEmail === adminEmail
+      ? "admin"
+      : "user";
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const user = await User.create({
+    name: name.trim(),
+    email: normalizedEmail,
+    password: hashedPassword,
+    role: assignedRole,
+    status: "active",
+  });
+
+  const token = signToken(String(user._id), user.role);
+
+  res.cookie("token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: "Registered successfully",
+    data: {
+      user: formatUser(user),
+      token,
+    },
+  });
+}
+
+export async function login(req: Request, res: Response): Promise<void> {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    res.status(400).json({ success: false, message: errors.array()[0].msg });
+    return;
+  }
+
+  const { email, password } = req.body as { email: string; password: string };
+  const normalizedEmail = email.toLowerCase().trim();
+
+  const user = await User.findOne({ email: normalizedEmail }).select(
+    "+password",
+  );
+  if (!user) {
+    res
+      .status(401)
+      .json({ success: false, message: "Invalid email or password" });
+    return;
+  }
+
+  if (user.status === "blocked") {
+    res.status(403).json({ success: false, message: "Account is blocked" });
+    return;
+  }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    res
+      .status(401)
+      .json({ success: false, message: "Invalid email or password" });
+    return;
+  }
+
+  const token = signToken(String(user._id), user.role);
+
+  res.cookie("token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Login successful",
+    data: {
+      user: formatUser(user),
+      token,
+    },
+  });
+}
