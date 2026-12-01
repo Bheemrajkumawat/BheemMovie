@@ -45,7 +45,7 @@ export interface MeApiResponse {
 export interface UpdateProfilePayload {
   name?: string;
   phone?: string;
-  avatar?: string;
+  avatarFile?: File | null;
 }
 
 export function getStoredUser(): AuthUser | null {
@@ -105,7 +105,21 @@ export async function getMeApi(): Promise<AuthUser> {
 export async function updateProfileApi(
   payload: UpdateProfilePayload,
 ): Promise<AuthUser> {
-  const { data } = await api.put<MeApiResponse>("/auth/profile", payload);
+  const formData = new FormData();
+  if (payload.name !== undefined) {
+    formData.append("name", payload.name);
+  }
+  if (payload.phone !== undefined) {
+    formData.append("phone", payload.phone);
+  }
+  if (payload.avatarFile) {
+    formData.append("avatar", payload.avatarFile);
+  }
+
+  const { data } = await api.put<MeApiResponse>(
+    API_ENDPOINTS.AUTH.PROFILE,
+    formData,
+  );
   if (data.data?.user) {
     setStoredUser(data.data.user);
   }

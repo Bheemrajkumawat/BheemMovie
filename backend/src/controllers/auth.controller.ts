@@ -1,3 +1,5 @@
+import fs from "fs/promises";
+import path from "path";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import bcrypt from "bcryptjs";
@@ -24,6 +26,21 @@ function formatUser(user: IUser) {
     createdAt: user.createdAt.toISOString(),
     updatedAt: user.updatedAt.toISOString(),
   };
+}
+
+async function saveAvatarFile(
+  file: Express.Multer.File,
+  userId: string,
+): Promise<string> {
+  const uploadDir = path.resolve(process.cwd(), "uploads/avatars");
+  await fs.mkdir(uploadDir, { recursive: true });
+
+  const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
+  const fileName = `${userId}-${Date.now()}${ext}`;
+  const fullPath = path.join(uploadDir, fileName);
+
+  await fs.writeFile(fullPath, file.buffer);
+  return `/uploads/avatars/${fileName}`;
 }
 
 export async function register(req: Request, res: Response): Promise<void> {
@@ -182,7 +199,9 @@ export async function updateProfile(
   if (typeof phone === "string") {
     updates.phone = phone.trim();
   }
-  if (typeof avatar === "string") {
+  if (req.file) {
+    updates.avatar = await saveAvatarFile(req.file, userId);
+  } else if (typeof avatar === "string") {
     updates.avatar = avatar.trim();
   }
 
