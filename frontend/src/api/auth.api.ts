@@ -34,6 +34,34 @@ export interface AuthApiResponse {
   };
 }
 
+export interface MeApiResponse {
+  success: boolean;
+  message: string;
+  data: {
+    user: AuthUser;
+  };
+}
+
+export interface UpdateProfilePayload {
+  name?: string;
+  phone?: string;
+  avatar?: string;
+}
+
+export function getStoredUser(): AuthUser | null {
+  const raw = localStorage.getItem("user");
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AuthUser;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredUser(user: AuthUser): void {
+  localStorage.setItem("user", JSON.stringify(user));
+}
+
 export async function registerApi(
   payload: RegisterPayload,
 ): Promise<AuthApiResponse> {
@@ -43,6 +71,9 @@ export async function registerApi(
   );
   if (data.data?.token) {
     localStorage.setItem("token", data.data.token);
+  }
+  if (data.data?.user) {
+    setStoredUser(data.data.user);
   }
   return data;
 }
@@ -57,11 +88,33 @@ export async function loginApi(
   if (data.data?.token) {
     localStorage.setItem("token", data.data.token);
   }
+  if (data.data?.user) {
+    setStoredUser(data.data.user);
+  }
   return data;
+}
+
+export async function getMeApi(): Promise<AuthUser> {
+  const { data } = await api.get<MeApiResponse>(API_ENDPOINTS.AUTH.ME);
+  if (data.data?.user) {
+    setStoredUser(data.data.user);
+  }
+  return data.data.user;
+}
+
+export async function updateProfileApi(
+  payload: UpdateProfilePayload,
+): Promise<AuthUser> {
+  const { data } = await api.put<MeApiResponse>("/auth/profile", payload);
+  if (data.data?.user) {
+    setStoredUser(data.data.user);
+  }
+  return data.data.user;
 }
 
 export function logoutLocal(): void {
   localStorage.removeItem("token");
+  localStorage.removeItem("user");
 }
 
 export function isLoggedIn(): boolean {

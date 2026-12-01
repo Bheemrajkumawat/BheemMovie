@@ -1,17 +1,35 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import { Alert, Button, Link, Stack, TextField } from "@mui/material";
+import { Alert, Button, Link, Snackbar, Stack, TextField } from "@mui/material";
 import AuthLayout from "../../components/auth/AuthLayout";
 import { gradientButtonSx } from "../../theme/Styles";
 import { loginApi } from "../../api/auth.api";
 
 const Login = () => {
   const navigate = useNavigate();
+  const timerRef = useRef<number | null>(null);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [toast, setToast] = useState<{
+    open: boolean;
+    message: string;
+    severity: "success" | "error";
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -22,9 +40,24 @@ const Login = () => {
     try {
       const res = await loginApi({ email, password });
       const role = res.data?.user?.role;
-      navigate(role === "admin" ? "/admin" : "/");
+
+      setToast({
+        open: true,
+        message: res.message || "Login successful",
+        severity: "success",
+      });
+
+      timerRef.current = window.setTimeout(() => {
+        navigate(role === "admin" ? "/admin" : "/", { replace: true });
+      }, 800);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      const message = err instanceof Error ? err.message : "Login failed";
+      setError(message);
+      setToast({
+        open: true,
+        message,
+        severity: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -77,6 +110,25 @@ const Login = () => {
           </Button>
         </Stack>
       </form>
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={2500}
+        onClose={(_, reason) => {
+          if (reason === "clickaway") return;
+          setToast((prev) => ({ ...prev, open: false }));
+        }}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <Alert
+          onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+          severity={toast.severity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {toast.message}
+        </Alert>
+      </Snackbar>
     </AuthLayout>
   );
 };

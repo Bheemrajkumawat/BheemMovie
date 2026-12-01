@@ -136,3 +136,72 @@ export async function login(req: Request, res: Response): Promise<void> {
     },
   });
 }
+
+export async function getProfile(req: Request, res: Response): Promise<void> {
+  const userId = req.user?.userId;
+  if (!userId) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    res.status(404).json({ success: false, message: "User not found" });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profile fetched successfully",
+    data: {
+      user: formatUser(user),
+    },
+  });
+}
+
+export async function updateProfile(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user?.userId;
+  if (!userId) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const { name, phone, avatar } = req.body as {
+    name?: string;
+    phone?: string;
+    avatar?: string;
+  };
+
+  const updates: Partial<Pick<IUser, "name" | "phone" | "avatar">> = {};
+  if (typeof name === "string" && name.trim()) {
+    updates.name = name.trim();
+  }
+  if (typeof phone === "string") {
+    updates.phone = phone.trim();
+  }
+  if (typeof avatar === "string") {
+    updates.avatar = avatar.trim();
+  }
+
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { $set: updates },
+    { new: true, runValidators: true },
+  );
+
+  if (!user) {
+    res.status(404).json({ success: false, message: "User not found" });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    data: {
+      user: formatUser(user),
+    },
+  });
+}
