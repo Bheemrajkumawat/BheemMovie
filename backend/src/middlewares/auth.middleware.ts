@@ -59,16 +59,13 @@ export async function protect(
       .json({ success: false, message: "Invalid or expired token" });
   }
 }
-
 export function authorizeRoles(...allowedRoles: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
-      res
-        .status(403)
-        .json({
-          success: false,
-          message: "Forbidden: insufficient role access",
-        });
+      res.status(403).json({
+        success: false,
+        message: "Forbidden: insufficient role access",
+      });
       return;
     }
     next();

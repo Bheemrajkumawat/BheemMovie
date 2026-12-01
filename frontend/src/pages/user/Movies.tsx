@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Box,
   Chip,
+  CircularProgress,
   Container,
   InputAdornment,
   Stack,
@@ -10,24 +12,59 @@ import {
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import MovieCard from "../../components/movie/MovieCard";
-import { homeMovies } from "../../data/homeMovies";
+import { getMoviesApi } from "../../api/movies.api";
+import type { Movie } from "../../types/movie.types";
 import { colors } from "../../theme/colors";
 import { movieGridSx } from "../../theme/Styles";
 
-const genres = ["All", ...Array.from(new Set(homeMovies.map((m) => m.genre)))];
-
 const Movies = () => {
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("All");
 
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+
+    getMoviesApi()
+      .then((list) => {
+        if (active) setMovies(list);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load movies",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const genres = useMemo(
+    () => [
+      "All",
+      ...Array.from(new Set(movies.map((m) => m.genre).filter(Boolean))),
+    ],
+    [movies],
+  );
+
   const list = useMemo(
     () =>
-      homeMovies.filter(
+      movies.filter(
         (m) =>
           (genre === "All" || m.genre === genre) &&
-          m.title.toLowerCase().includes(query.toLowerCase()),
+          m.title.toLowerCase().includes(query.trim().toLowerCase()),
       ),
-    [query, genre],
+    [movies, query, genre],
   );
 
   return (
@@ -77,7 +114,13 @@ const Movies = () => {
         </Stack>
       </Stack>
 
-      {list.length === 0 ? (
+      {loading ? (
+        <Box sx={{ py: 8, display: "flex", justifyContent: "center" }}>
+          <CircularProgress />
+        </Box>
+      ) : error ? (
+        <Alert severity="error">{error}</Alert>
+      ) : list.length === 0 ? (
         <Typography sx={{ color: colors.textSecondary }}>
           No movie matches your search. Try another title or genre.
         </Typography>

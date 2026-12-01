@@ -3,7 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.routes";
 import path from "path";
-
+import movieRoutes from "./routes/movie.routes";
 const app: Application = express();
 
 app.use(
@@ -18,5 +18,6 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
+app.use("/api/movies", movieRoutes);
 
 export default app;

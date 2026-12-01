@@ -4,20 +4,19 @@ import { Box, Container, Tab, Tabs, Typography } from "@mui/material";
 import MovieCard from "../movie/MovieCard";
 import { colors } from "../../theme/colors";
 import { movieGridSx } from "../../theme/Styles";
-import type { HomeMovie } from "../../data/homeMovies";
+import type { Movie, MovieStatus } from "../../types/movie.types";
 import { isLoggedIn } from "../../api/auth.api";
 
-type Status = HomeMovie["status"];
-
 interface MovieGridProps {
-  movies: HomeMovie[];
+  movies: Movie[];
 }
 
 const MovieGrid = ({ movies }: MovieGridProps) => {
-  const [status, setStatus] = useState<Status>("now-showing");
+  const [status, setStatus] = useState<MovieStatus>("now-showing");
   const loggedIn = isLoggedIn();
 
-  const handleChange = (_: SyntheticEvent, value: Status) => setStatus(value);
+  const handleChange = (_: SyntheticEvent, value: MovieStatus) =>
+    setStatus(value);
   const visible = movies.filter((m) => m.status === status);
 
   return (

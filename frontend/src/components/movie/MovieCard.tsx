@@ -2,11 +2,11 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Card, CardActionArea, Typography } from "@mui/material";
 import StarIcon from "@mui/icons-material/Star";
 import { colors } from "../../theme/colors";
-import type { HomeMovie } from "../../data/homeMovies";
+import type { Movie } from "../../types/movie.types";
 import { isLoggedIn } from "../../api/auth.api";
 
 interface MovieCardProps {
-  movie: HomeMovie;
+  movie: Movie;
   index: number;
 }
 
@@ -14,6 +14,7 @@ const MovieCard = ({ movie, index }: MovieCardProps) => {
   const loggedIn = isLoggedIn();
   const fallback =
     colors.posterGradients[index % colors.posterGradients.length];
+  const ratingValue = typeof movie.rating === "number" ? movie.rating : 0;
 
   return (
     <Card
@@ -78,7 +79,7 @@ const MovieCard = ({ movie, index }: MovieCardProps) => {
           >
             <StarIcon sx={{ fontSize: 16 }} />
             <Typography variant="caption" sx={{ fontWeight: 700 }}>
-              {movie.rating.toFixed(1)}
+              {ratingValue.toFixed(1)}
             </Typography>
           </Box>
         </Box>

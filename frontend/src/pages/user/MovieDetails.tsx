@@ -1,15 +1,79 @@
+import { useEffect, useState } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
-import { Box, Button, Chip, Container, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Container,
+  Stack,
+  Typography,
+} from "@mui/material";
 import StarIcon from "@mui/icons-material/Star";
-import { homeMovies } from "../../data/homeMovies";
-import { shows } from "../../data/shows";
+import { getMovieByIdApi } from "../../api/movies.api";
+import type { Movie } from "../../types/movie.types";
 import { colors } from "../../theme/colors";
 
 const MovieDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const index = homeMovies.findIndex((m) => m.id === id);
-  const movie = homeMovies[index];
+
+  const [movie, setMovie] = useState<Movie | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) {
+      setLoading(false);
+      setMovie(null);
+      return;
+    }
+
+    let active = true;
+    setLoading(true);
+    setError(null);
+
+    getMovieByIdApi(id)
+      .then((found) => {
+        if (active) setMovie(found);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load movie details",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <Container sx={{ py: 10, display: "flex", justifyContent: "center" }}>
+        <CircularProgress />
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 8 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+        <Button component={RouterLink} to="/movies" variant="outlined">
+          Back to movies
+        </Button>
+      </Container>
+    );
+  }
 
   if (!movie) {
     return (
@@ -29,7 +93,8 @@ const MovieDetails = () => {
 
   const poster = movie.poster
     ? `center / cover url(${movie.poster})`
-    : colors.posterGradients[index % colors.posterGradients.length];
+    : colors.posterGradients[0];
+  const shows = movie.shows ?? [];
 
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
@@ -71,45 +136,51 @@ const MovieDetails = () => {
           <Typography
             sx={{ color: colors.textSecondary, maxWidth: 560, lineHeight: 1.8 }}
           >
-            A gripping story told in a way you have not seen before. Grab the
-            best seats and watch it on the big screen.
+            {movie.description ||
+              "A gripping story told in a way you have not seen before. Grab the best seats and watch it on the big screen."}
           </Typography>
 
           <Typography variant="h5" sx={{ mt: 5, mb: 2 }}>
             Pick a showtime
           </Typography>
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{ flexWrap: "wrap", rowGap: 2 }}
-          >
-            {shows.map((show) => (
-              <Button
-                key={show.id}
-                variant="outlined"
-                onClick={() => navigate(`/booking/${show.id}`)}
-                sx={{
-                  flexDirection: "column",
-                  px: 3,
-                  py: 1.5,
-                  color: colors.textPrimary,
-                  borderColor: colors.border,
-                  "&:hover": {
-                    borderColor: colors.primary,
-                    bgcolor: colors.surface,
-                  },
-                }}
-              >
-                <Typography sx={{ fontWeight: 800 }}>{show.time}</Typography>
-                <Typography
-                  variant="caption"
-                  sx={{ color: colors.textSecondary }}
+          {shows.length === 0 ? (
+            <Typography sx={{ color: colors.textSecondary }}>
+              No showtimes available right now.
+            </Typography>
+          ) : (
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{ flexWrap: "wrap", rowGap: 2 }}
+            >
+              {shows.map((show) => (
+                <Button
+                  key={show.id}
+                  variant="outlined"
+                  onClick={() => navigate(`/booking/${show.id}`)}
+                  sx={{
+                    flexDirection: "column",
+                    px: 3,
+                    py: 1.5,
+                    color: colors.textPrimary,
+                    borderColor: colors.border,
+                    "&:hover": {
+                      borderColor: colors.primary,
+                      bgcolor: colors.surface,
+                    },
+                  }}
                 >
-                  {show.hall} · ₹{show.price}
-                </Typography>
-              </Button>
-            ))}
-          </Stack>
+                  <Typography sx={{ fontWeight: 800 }}>{show.time}</Typography>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: colors.textSecondary }}
+                  >
+                    {show.hall} · ₹{show.price}
+                  </Typography>
+                </Button>
+              ))}
+            </Stack>
+          )}
         </Box>
       </Stack>
     </Container>
